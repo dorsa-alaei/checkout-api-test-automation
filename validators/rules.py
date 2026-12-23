@@ -146,3 +146,17 @@ def validate_all(body):
         + check_default_option(body)
         + check_price_type(body)
     )
+
+def check_http_status(status_code):
+    """The HTTP call itself must succeed with 200."""
+    if status_code != 200:
+        return [f"HTTP: expected status code 200 but was {status_code}"]
+    return []
+
+
+def validate_response(status_code, body):
+    """Check the HTTP status first; validate the body only if the call succeeded."""
+    http_errors = check_http_status(status_code)
+    if http_errors:
+        return http_errors
+    return validate_all(body)
