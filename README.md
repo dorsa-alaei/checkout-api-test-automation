@@ -109,3 +109,10 @@ For every failed test, the request and response are attached to the report
 Work is done in the `feature/payment-api-tests` branch with atomic commits
 (Conventional Commits style: `feat:`, `test:`, `chore:`, `docs:`) and delivered
 through a Pull Request.
+
+
+## CI
+
+`.github/workflows/ci.yml` runs the suite on every push to `main` and every
+Pull Request (GitHub Actions, Ubuntu, Python 3.13) and publishes
+`reports/report.html` as the `html-report` artifact.
