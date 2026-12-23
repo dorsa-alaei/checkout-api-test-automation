@@ -1,0 +1,6 @@
+{
+  "status": 200,
+  "payment_methods": [
+    { "id": 1, "title": "Online Payment", "is_clickable": true }
+  ]
+}
