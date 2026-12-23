@@ -29,7 +29,24 @@ def playwright_instance():
 
 
 @pytest.fixture
-def api(playwright_instance, api_base_url):
+def api(playwright_instance, api_base_url, request):
     context = playwright_instance.request.new_context(base_url=api_base_url)
-    yield PaymentApi(context)
+    client = PaymentApi(context)
+    request.node.payment_api = client
+    yield client
     context.dispose()
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    client = getattr(item, "payment_api", None)
+    if report.when == "call" and report.failed and client and client.last_call:
+        call_info = client.last_call
+        report.sections.append((
+            "API call of the failed test",
+            f"Request : {call_info['request']}\n"
+            f"Status  : {call_info['status_code']}\n"
+            f"Response: {call_info['response_body']}",
+        ))
