@@ -45,3 +45,104 @@ def check_structure(body):
                 f"but was {method['type']!r}"
             )
     return errors
+VALID_PRICE_TYPES = ("CASH_PRICE", "CREDIT_PRICE")
+
+
+def get_methods(body):
+    methods = body.get("payment_methods")
+    return methods if isinstance(methods, list) else []
+
+
+def get_bnpl_methods(body):
+    return [
+        (index, method)
+        for index, method in enumerate(get_methods(body))
+        if isinstance(method, dict) and method.get("type") == "bnpl"
+    ]
+
+
+def is_selectable(method):
+    """R2: selectable only if is_clickable is exactly True."""
+    return method.get("is_clickable") is True
+
+
+def is_option_eligible(option):
+    """R5: eligible only if is_active is True AND credit > 0."""
+    credit = option.get("credit")
+    return option.get("is_active") is True and is_int(credit) and credit > 0
+
+
+def check_source_id(body):
+    """R3: wallet and bnpl need an int source_id."""
+    errors = []
+    for index, method in enumerate(get_methods(body)):
+        if not isinstance(method, dict):
+            continue
+        if method.get("type") in ("wallet", "bnpl") and not is_int(method.get("source_id")):
+            errors.append(
+                f"R3: payment_methods[{index}] (type={method.get('type')!r}) "
+                f"needs an int source_id but was {method.get('source_id')!r}"
+            )
+    return errors
+
+
+def check_bnpl_options(body):
+    """R4: bnpl needs an options array; empty only if not clickable."""
+    errors = []
+    for index, method in get_bnpl_methods(body):
+        where = f"payment_methods[{index}]"
+        options = method.get("options")
+        if not isinstance(options, list):
+            errors.append(f"R4: {where} (bnpl) needs an options array but was {options!r}")
+        elif not options and is_selectable(method):
+            errors.append(f"R4: {where} (bnpl) is clickable but options is empty")
+    return errors
+
+
+def check_default_option(body):
+    """R6: exactly one eligible option has is_default = true."""
+    errors = []
+    for index, method in get_bnpl_methods(body):
+        options = method.get("options")
+        if not isinstance(options, list):
+            continue
+        eligible = [o for o in options if isinstance(o, dict) and is_option_eligible(o)]
+        if not eligible:
+            continue
+        defaults = [o.get("source_id") for o in eligible if o.get("is_default") is True]
+        if len(defaults) != 1:
+            errors.append(
+                f"R6: payment_methods[{index}] (bnpl) must have exactly one eligible "
+                f"default option but had {len(defaults)} (default source_ids: {defaults})"
+            )
+    return errors
+
+
+def check_price_type(body):
+    """R7: price_type is CASH_PRICE or CREDIT_PRICE (case-sensitive)."""
+    errors = []
+    for index, method in get_bnpl_methods(body):
+        options = method.get("options")
+        if not isinstance(options, list):
+            continue
+        for o_index, option in enumerate(options):
+            if isinstance(option, dict) and option.get("price_type") not in VALID_PRICE_TYPES:
+                errors.append(
+                    f"R7: payment_methods[{index}].options[{o_index}] price_type must be "
+                    f"one of {VALID_PRICE_TYPES} but was {option.get('price_type')!r}"
+                )
+    return errors
+
+
+def validate_all(body):
+    """Run every rule and return the list of all violations."""
+    if not isinstance(body, dict):
+        return [f"STATUS: response body must be a JSON object but was {body!r}"]
+    return (
+        check_body_status(body)
+        + check_structure(body)
+        + check_source_id(body)
+        + check_bnpl_options(body)
+        + check_default_option(body)
+        + check_price_type(body)
+    )
