@@ -15,6 +15,14 @@ SCENARIOS = {
     "09120000006": "s6_missing_field.json",
     "09120000007": "s7_wrong_types.json",
     "09120000008": "s8_body_status_500.json",
+    "09120000010": "s9_wallet_missing_source_id.json",
+    "09120000011": "s10_bnpl_empty_options.json",
+    "09120000012": "s11_lowercase_price_type.json",
+    "09120000013": "s12_methods_not_array.json",
+    "09120000014": "s13_option_not_object.json",
+    "09120000015": "s14_option_missing_is_default.json",
+    "09120000016": "s15_option_wrong_type.json",
+    "09120000017": "s16_method_title_not_string.json",
 }
 HTTP_500_NUMBER = "09120000009"
 

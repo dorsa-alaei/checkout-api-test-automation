@@ -8,4 +8,12 @@ CELL_NUMBERS = {
     "whose payment method has wrong data types": "09120000007",
     "whose response has a failure status in the body": "09120000008",
     "for whom the payment service is down": "09120000009",
+    "whose wallet has no source id": "09120000010",
+    "whose clickable credit payment has no options": "09120000011",
+    "whose installment option has a lowercase price type": "09120000012",
+    "whose payment methods are not a list": "09120000013",
+    "whose installment option is not an object": "09120000014",
+    "whose installment option has no default flag": "09120000015",
+    "whose installment option has a text value as active flag": "09120000016",
+    "whose payment method title is a number": "09120000017",
 }
