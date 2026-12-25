@@ -69,6 +69,29 @@ pytest
 | S8a | HTTP 500 | validation reports HTTP |
 | S8b | body status != 200 | validation reports STATUS |
 
+### Extra edge cases
+
+| Scenario | Test passes when |
+|---|---|
+| Wallet without source_id | validation reports R3 |
+| Clickable bnpl with empty options | validation reports R4 |
+| Lowercase price_type | validation reports R7 |
+| payment_methods is an object, not a list | validation reports R1 |
+| Option is a string, not an object | validation reports OPTION |
+| Option without is_default | validation reports OPTION |
+| Option with is_active as a string | validation reports TYPES |
+| Method title is a number | validation reports TYPES |
+
+## Check labels
+
+| Label | Source in the task document | Meaning |
+|---|---|---|
+| R1-R7 | Section 4, business rules | the seven business rules |
+| TYPES | Section 3, response contract | a field has the wrong data type |
+| OPTION | Section 3, response contract | an option is not an object or lacks a required field |
+| STATUS | Section 5, scenario S8 | body `status` is not 200 |
+| HTTP | Section 5, scenario S8 | HTTP status code is not 200 |
+
 ## Diagnostics
 
 Every violation names the rule, the method or option, and the actual value, e.g.
