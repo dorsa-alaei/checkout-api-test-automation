@@ -39,6 +39,12 @@ def check_structure(body):
                 f"TYPES: {where}.is_clickable must be bool "
                 f"but was {method['is_clickable']!r}"
             )
+        if "title" in method and not isinstance(method["title"], str):
+            errors.append(f"TYPES: {where}.title must be string but was {method['title']!r}")
+        if "description" in method and not isinstance(method["description"], str):
+            errors.append(
+                f"TYPES: {where}.description must be string but was {method['description']!r}"
+            )            
         if "type" in method and method["type"] not in VALID_TYPES:
             errors.append(
                 f"TYPES: {where}.type must be one of {VALID_TYPES} "
@@ -133,6 +139,43 @@ def check_price_type(body):
                 )
     return errors
 
+REQUIRED_OPTION_FIELDS = (
+    "source_id", "title", "credit", "is_active", "is_default", "price_type",
+)
+
+
+def check_option_structure(body):
+    """Option contract: required fields and their types (price_type value is R7)."""
+    errors = []
+    for index, method in get_bnpl_methods(body):
+        options = method.get("options")
+        if not isinstance(options, list):
+            continue
+        for o_index, option in enumerate(options):
+            where = f"payment_methods[{index}].options[{o_index}]"
+            if not isinstance(option, dict):
+                errors.append(f"OPTION: {where} must be an object but was {option!r}")
+                continue
+            for field in REQUIRED_OPTION_FIELDS:
+                if field not in option:
+                    errors.append(
+                        f"OPTION: {where} is missing required field '{field}' "
+                        f"(keys: {sorted(option)})"
+                    )
+            for field in ("source_id", "credit"):
+                if field in option and not is_int(option[field]):
+                    errors.append(
+                        f"TYPES: {where}.{field} must be int but was {option[field]!r}"
+                    )
+            for field in ("is_active", "is_default"):
+                if field in option and not isinstance(option[field], bool):
+                    errors.append(
+                        f"TYPES: {where}.{field} must be bool but was {option[field]!r}"
+                    )
+            if "title" in option and not isinstance(option["title"], str):
+                errors.append(f"TYPES: {where}.title must be string but was {option['title']!r}")
+    return errors
+
 
 def validate_all(body):
     """Run every rule and return the list of all violations."""
@@ -145,6 +188,7 @@ def validate_all(body):
         + check_bnpl_options(body)
         + check_default_option(body)
         + check_price_type(body)
+        + check_option_structure(body)        
     )
 
 def check_http_status(status_code):
